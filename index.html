@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hisobot</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#ffffff);
+  --tx:var(--tg-theme-text-color,#111111);
+  --hint:var(--tg-theme-hint-color,#707579);
+  --btn:var(--tg-theme-button-color,#2481cc);
+  --btx:var(--tg-theme-button-text-color,#ffffff);
+  --sec:var(--tg-theme-secondary-bg-color,#f1f3f5);
+  --err:#e53935;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--sec);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 12px 90px}
+.kart{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:18px;margin:0 0 2px}
+.meta{font-size:12px;color:var(--hint)}
+.lb{font-size:13px;color:var(--hint);margin-bottom:6px;display:flex;justify-content:space-between}
+.xato-m{display:none;color:var(--err);font-size:12px;margin-top:5px}
+.xato .xato-m{display:block}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--sec);border:1.5px solid transparent;border-radius:10px;padding:10px;outline:none}
+textarea{min-height:76px;resize:vertical}
+.xato input,.xato select,.xato textarea,.xato .tuman-t,.xato .rasm-ql{border-color:var(--err)}
+.tuman{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuman-t{border:1.5px solid transparent;background:var(--sec);border-radius:10px;padding:11px 6px;text-align:center;font:inherit;color:var(--tx)}
+.tuman-t.on{background:var(--btn);color:var(--btx)}
+.qism{display:grid;grid-template-columns:1fr 64px 84px 30px;gap:6px;margin-bottom:8px;align-items:center}
+.qism .x{background:none;border:0;color:var(--hint);font-size:20px;padding:0}
+.qism.xato input,.qism.xato select{border-color:var(--err)}
+.qism-xm{display:none;color:var(--err);font-size:12px;margin:-4px 0 8px}
+.qism.xato + .qism-xm{display:block}
+.link{background:none;border:0;color:var(--btn);font:inherit;padding:4px 0}
+.rasmlar{display:flex;flex-wrap:wrap;gap:8px}
+.rasm{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--sec)}
+.rasm img{width:100%;height:100%;object-fit:cover}
+.rasm button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:10px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;padding:0}
+.rasm-ql{width:64px;height:64px;border-radius:10px;border:1.5px dashed var(--btn);background:none;color:var(--btn);font-size:26px;padding:0}
+.pastki{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.yubor{width:100%;border:0;border-radius:12px;background:var(--btn);color:var(--btx);font:inherit;font-weight:600;padding:13px}
+.yubor:disabled{opacity:.6}
+.banner{display:none;background:#fdecea;color:var(--err);border-radius:10px;padding:10px;font-size:13px;margin-bottom:8px}
+.banner.k{display:block}
+.xabar{background:#fff4e5;color:#8a5300;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px;display:none}
+.tayyor{text-align:center;padding:50px 20px}
+.tayyor .b{font-size:54px}
+.tayyor h2{margin:10px 0 4px}
+.tayyor button{margin-top:14px;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;background:var(--btn);color:var(--btx)}
+.tayyor button.ikkinchi{background:var(--sec);color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="forma">
+  <div class="kart">
+    <h1>Yangi hisobot</h1>
+    <div class="meta"><span id="sana"></span> · <span id="xodim"></span></div>
+  </div>
+  <div class="xabar" id="ogoh"></div>
+
+  <div class="kart" id="b-tuman">
+    <div class="lb">Tuman</div>
+    <div class="tuman" id="tumanlar"></div>
+    <div class="xato-m">Tumanni tanlang</div>
+  </div>
+
+  <div class="kart" id="b-texnika">
+    <div class="lb">Texnika</div>
+    <select id="texnika" disabled><option value="">Avval tumanni tanlang</option></select>
+    <input id="texnikaQolda" placeholder="Davlat raqamini yozing (masalan 85-123-ABC)" style="display:none;margin-top:8px">
+    <div class="xato-m">Texnikani tanlang</div>
+  </div>
+
+  <div class="kart" id="b-qism">
+    <div class="lb">Ehtiyot qismlar</div>
+    <div id="qismlar"></div>
+    <button class="link" id="qismQosh" type="button">+ Yana qism qo'shish</button>
+  </div>
+
+  <div class="kart" id="b-ish">
+    <div class="lb">Qilingan ish</div>
+    <textarea id="ish" maxlength="500" placeholder="Masalan: starter va antifriz almashtirildi"></textarea>
+    <div class="xato-m">Qilingan ishni yozing</div>
+  </div>
+
+  <div class="kart" id="b-rasm">
+    <div class="lb"><span>Rasm</span><span id="rasmSoni">0 / 10</span></div>
+    <div class="rasmlar" id="rasmlar"></div>
+    <input type="file" id="fayl" accept="image/*" multiple style="display:none">
+    <div class="xato-m">Kamida bitta rasm qo'shing</div>
+  </div>
+
+  <div class="pastki">
+    <div class="banner" id="banner"></div>
+    <button class="yubor" id="yubor" type="button">Yuborish</button>
+  </div>
+</div>
+
+<div id="tayyor" class="tayyor" style="display:none">
+  <div class="b">✅</div>
+  <h2>Hisobot guruhga yuborildi</h2>
+  <div class="meta">Rahmat!</div>
+  <button id="yangi" type="button">Yangi hisobot</button>
+  <button id="yop" type="button" class="ikkinchi">Yopish</button>
+</div>
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+var API = (new URLSearchParams(location.search)).get('api') || '';
+if (API.indexOf('https://script.google.com/macros/s/') !== 0) API = '';
+
+var ROYXAT = {};
+var MAX_RASM = 10, MAX_QISM = 15, RASM_MAJBURIY = true;
+var tuman = '';
+var rasmlar = [];       // [{url: dataURL}]
+var yuborilmoqda = false;
+var BIRLIKLAR = ['dona', 'litr', 'kg', 'metr', 'komplekt'];
+var TUR_BELGI = { Musorovoz: '🗑', Krantas: '🏗', Samosval: '🚚', Assenizator: '🛢' };
+
+function $(id) { return document.getElementById(id); }
+
+function ogohlantir(t) {
+  var e = $('ogoh');
+  e.textContent = t;
+  e.style.display = t ? 'block' : 'none';
+}
+
+function bannerKo(t) {
+  var b = $('banner');
+  b.textContent = t || '';
+  b.className = 'banner' + (t ? ' k' : '');
+}
+
+function sanaYangila() {
+  var d = new Date();
+  var p = function (n) { return ('0' + n).slice(-2); };
+  $('sana').textContent = p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+// ---------- Tuman va texnika ----------
+function tumanlarniChiz() {
+  var box = $('tumanlar');
+  box.innerHTML = '';
+  Object.keys(ROYXAT).forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tuman-t' + (t === tuman ? ' on' : '');
+    b.textContent = t;
+    b.onclick = function () { tumanTanla(t); };
+    box.appendChild(b);
+  });
+}
+
+function tumanTanla(t) {
+  if (t !== tuman) { tuman = t; texnikaniToldir(); }
+  $('b-tuman').classList.remove('xato');
+  tumanlarniChiz();
+}
+
+function texnikaniToldir() {
+  var s = $('texnika');
+  s.innerHTML = '<option value="">Texnikani tanlang</option>';
+  (ROYXAT[tuman] || []).forEach(function (t) {
+    var o = document.createElement('option');
+    o.value = t[1];
+    o.textContent = (TUR_BELGI[t[0]] || '') + ' ' + t[1] + ' · ' + t[0];
+    s.appendChild(o);
+  });
+  var q = document.createElement('option');
+  q.value = '__qolda';
+  q.textContent = 'Boshqa (raqamini yozaman)';
+  s.appendChild(q);
+  s.disabled = false;
+  $('texnikaQolda').style.display = 'none';
+  $('texnikaQolda').value = '';
+}
+
+function texnikaQiymati() {
+  var v = $('texnika').value;
+  if (v === '__qolda') return $('texnikaQolda').value.trim().toUpperCase();
+  return v;
+}
+
+$('texnika').onchange = function () {
+  $('texnikaQolda').style.display = this.value === '__qolda' ? 'block' : 'none';
+  $('b-texnika').classList.remove('xato');
+};
+
+// ---------- Qismlar ----------
+function qismQosh() {
+  if ($('qismlar').children.length / 2 >= MAX_QISM) { ogohlantir('Eng ko\'pi ' + MAX_QISM + ' ta qism.'); return; }
+  var r = document.createElement('div');
+  r.className = 'qism';
+  var opts = BIRLIKLAR.map(function (b) { return '<option>' + b + '</option>'; }).join('');
+  r.innerHTML = '<input class="nom" placeholder="Qism nomi" maxlength="100">' +
+    '<input class="son" type="number" inputmode="decimal" min="0" step="any" placeholder="0">' +
+    '<select class="birlik">' + opts + '</select>' +
+    '<button type="button" class="x" aria-label="O\'chirish">×</button>';
+  var xm = document.createElement('div');
+  xm.className = 'qism-xm';
+  xm.textContent = 'Qism nomi va miqdorini kiriting';
+  r.querySelector('.x').onclick = function () {
+    if ($('qismlar').children.length > 2) { xm.remove(); r.remove(); }
+    else { r.querySelector('.nom').value = ''; r.querySelector('.son').value = ''; }
+  };
+  r.addEventListener('input', function () { r.classList.remove('xato'); });
+  $('qismlar').appendChild(r);
+  $('qismlar').appendChild(xm);
+}
+$('qismQosh').onclick = qismQosh;
+
+function qismlarniYigish() {
+  var r = [];
+  var qatorlar = $('qismlar').querySelectorAll('.qism');
+  for (var i = 0; i < qatorlar.length; i++) {
+    var q = qatorlar[i];
+    r.push({
+      el: q,
+      nom: q.querySelector('.nom').value.trim(),
+      miqdor: q.querySelector('.son').value.trim(),
+      birlik: q.querySelector('.birlik').value
+    });
+  }
+  return r;
+}
+
+// ---------- Rasmlar ----------
+function kichraytir(file) {
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      var m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+      var w = Math.round(img.width * k), h = Math.round(img.height * k);
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = function () { rej(new Error('Rasm o\'qilmadi')); };
+    img.src = url;
+  });
+}
+
+function rasmlarniChiz() {
+  var box = $('rasmlar');
+  box.innerHTML = '';
+  rasmlar.forEach(function (r, i) {
+    var d = document.createElement('div');
+    d.className = 'rasm';
+    var im = document.createElement('img');
+    im.src = r;
+    var x = document.createElement('button');
+    x.type = 'button'; x.textContent = '×';
+    x.onclick = function () { rasmlar.splice(i, 1); rasmlarniChiz(); };
+    d.appendChild(im); d.appendChild(x);
+    box.appendChild(d);
+  });
+  if (rasmlar.length < MAX_RASM) {
+    var q = document.createElement('button');
+    q.type = 'button'; q.className = 'rasm-ql'; q.textContent = '+';
+    q.setAttribute('aria-label', 'Rasm qo\'shish');
+    q.onclick = function () { $('fayl').click(); };
+    box.appendChild(q);
+  }
+  $('rasmSoni').textContent = rasmlar.length + ' / ' + MAX_RASM;
+}
+
+$('fayl').onchange = async function () {
+  var fayllar = Array.prototype.slice.call(this.files);
+  this.value = '';
+  for (var i = 0; i < fayllar.length; i++) {
+    if (rasmlar.length >= MAX_RASM) { ogohlantir('Eng ko\'pi ' + MAX_RASM + ' ta rasm.'); break; }
+    try { rasmlar.push(await kichraytir(fayllar[i])); }
+    catch (e) { ogohlantir('Rasm o\'qilmadi: ' + fayllar[i].name); }
+  }
+  $('b-rasm').classList.remove('xato');
+  rasmlarniChiz();
+};
+
+$('ish').oninput = function () { $('b-ish').classList.remove('xato'); };
+
+// ---------- Tekshirish va yuborish ----------
+function tekshir() {
+  var xatolar = [];
+  var birinchi = null;
+  function belgila(el, sabab) { el.classList.add('xato'); xatolar.push(sabab); if (!birinchi) birinchi = el; }
+
+  ['b-tuman', 'b-texnika', 'b-ish', 'b-rasm'].forEach(function (id) { $(id).classList.remove('xato'); });
+
+  if (!tuman) belgila($('b-tuman'), 'Tuman');
+  if (!texnikaQiymati()) belgila($('b-texnika'), 'Texnika');
+
+  var qismlar = qismlarniYigish();
+  var tolalar = [];
+  qismlar.forEach(function (q) {
+    q.el.classList.remove('xato');
+    var bosh = !q.nom && !q.miqdor;
+    if (bosh) return;
+    if (!q.nom || !(Number(q.miqdor.replace(',', '.')) > 0)) belgila(q.el, 'Qism');
+    else tolalar.push({ nom: q.nom, miqdor: q.miqdor, birlik: q.birlik });
+  });
+  if (!tolalar.length && !qismlar.some(function (q) { return q.el.classList.contains('xato'); })) {
+    belgila(qismlar[0].el, 'Qism');
+  }
+
+  var ish = $('ish').value.trim();
+  if (!ish) belgila($('b-ish'), 'Qilingan ish');
+  if (RASM_MAJBURIY && !rasmlar.length) belgila($('b-rasm'), 'Rasm');
+
+  if (xatolar.length) {
+    if (birinchi.scrollIntoView) birinchi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return { ok: false, xatolar: xatolar };
+  }
+  return { ok: true, qismlar: tolalar, ish: ish };
+}
+
+async function yubor() {
+  if (yuborilmoqda) return;
+  bannerKo('');
+  var t = tekshir();
+  if (!t.ok) {
+    bannerKo('Hisobot yuborilmadi. To\'ldirilmagan: ' + t.xatolar.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '));
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    return;
+  }
+  if (!tg || !tg.initData) { bannerKo('Ilovani Telegram ichidagi ko\'k tugma orqali oching.'); return; }
+  if (!API) { bannerKo('Server manzili topilmadi. Administratorga ayting.'); return; }
+
+  yuborilmoqda = true;
+  var tugma = $('yubor');
+  tugma.disabled = true;
+  tugma.textContent = 'Yuborilmoqda...';
+  var ctrl = new AbortController();
+  var taymer = setTimeout(function () { ctrl.abort(); }, 120000);
+  try {
+    var javob = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        id: window.__hisobotId || (window.__hisobotId = String(Date.now()) + Math.random().toString(36).slice(2, 8)),
+        initData: tg.initData,
+        tuman: tuman,
+        texnika: texnikaQiymati(),
+        qismlar: t.qismlar,
+        ish: t.ish,
+        rasmlar: rasmlar
+      }),
+      signal: ctrl.signal
+    });
+    var d = await javob.json();
+    if (!d.ok) throw new Error(d.xato || 'Noma\'lum xato');
+    $('forma').style.display = 'none';
+    $('tayyor').style.display = 'block';
+    if (tg) { tg.disableClosingConfirmation(); if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+    window.scrollTo(0, 0);
+  } catch (e) {
+    bannerKo('❌ Yuborilmadi: ' + (e.name === 'AbortError' ? 'vaqt tugadi, qayta urinib ko\'ring' : e.message));
+  } finally {
+    clearTimeout(taymer);
+    yuborilmoqda = false;
+    tugma.disabled = false;
+    tugma.textContent = 'Yuborish';
+  }
+}
+$('yubor').onclick = yubor;
+
+function tozala() {
+  tuman = ''; rasmlar = []; window.__hisobotId = null;
+  $('ish').value = '';
+  $('qismlar').innerHTML = '';
+  qismQosh();
+  var s = $('texnika');
+  s.innerHTML = '<option value="">Avval tumanni tanlang</option>';
+  s.disabled = true;
+  $('texnikaQolda').style.display = 'none';
+  tumanlarniChiz(); rasmlarniChiz(); sanaYangila(); bannerKo('');
+  ['b-tuman', 'b-texnika', 'b-ish', 'b-rasm'].forEach(function (id) { $(id).classList.remove('xato'); });
+}
+$('yangi').onclick = function () {
+  tozala();
+  $('tayyor').style.display = 'none';
+  $('forma').style.display = 'block';
+  if (tg) tg.enableClosingConfirmation();
+  window.scrollTo(0, 0);
+};
+$('yop').onclick = function () { if (tg) tg.close(); };
+
+// ---------- Boshlash ----------
+async function boshla() {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.enableClosingConfirmation();
+    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    $('xodim').textContent = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : '';
+  }
+  sanaYangila();
+  qismQosh();
+  rasmlarniChiz();
+
+  if (!API) { ogohlantir('Server manzili topilmadi. Ilovani botdagi ko\'k tugma orqali oching.'); return; }
+  try {
+    var r = await fetch(API + '?a=royxat');
+    var d = await r.json();
+    if (!d.ok) throw new Error('royxat');
+    ROYXAT = d.royxat;
+    MAX_RASM = d.maxRasm || MAX_RASM; MAX_QISM = d.maxQism || MAX_QISM;
+    if (d.rasmMajburiy === false) RASM_MAJBURIY = false;
+    tumanlarniChiz(); rasmlarniChiz();
+    if (!tg || !tg.initData) ogohlantir('Diqqat: bu sahifa Telegram tashqarisida ochilgan. Yuborish ishlamaydi.');
+  } catch (e) {
+    ogohlantir('Ro\'yxatni yuklab bo\'lmadi. Internetni tekshirib, ilovani qayta oching.');
+  }
+}
+boshla();
+</script>
+</body>
+</html>
